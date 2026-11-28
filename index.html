@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KUMAR OFFICIAL - Support Center</title>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -58,33 +60,50 @@
       background: linear-gradient(135deg, rgba(16, 36, 92, 0.7), rgba(45, 18, 86, 0.6));
       border: 1px solid rgba(36, 210, 255, 0.3);
       box-shadow: 0 0 28px rgba(36, 210, 255, 0.15);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .logo-circle {
-      width: 78px; height: 78px; flex-shrink: 0; border-radius: 50%;
+      width: 74px; height: 74px; flex-shrink: 0; border-radius: 50%;
       background: radial-gradient(circle, #0b1636 60%, #060a17 100%);
       border: 3px solid var(--cyan);
       box-shadow: 0 0 18px rgba(36, 210, 255, 0.6);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 4px;
     }
-    .logo-circle .crown { font-size: 16px; line-height: 1; }
+    .logo-circle .crown { font-size: 15px; line-height: 1; }
     .logo-circle .k-txt { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.1; }
     .logo-circle .o-txt { font-size: 9px; font-weight: 800; color: var(--cyan); }
 
-    .hero-text h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
-    .hero-text h1 span { color: var(--cyan); display: block; font-size: 21px; }
+    .hero-text h1 { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .hero-text h1 span { color: var(--cyan); display: block; font-size: 20px; }
     .hero-text p { font-size: 12px; color: #dbe6ff; margin-top: 4px; }
 
-    .uid-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin: 0 auto 16px; width: 100%; justify-content: center;
-      background: rgba(11, 20, 48, 0.9);
+    /* USER PROFILE CARD (LOGO + NAME + USERNAME + ID) */
+    .user-profile-card {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(11, 20, 48, 0.92);
       border: 1px solid rgba(36, 210, 255, 0.35);
-      padding: 9px 14px; border-radius: 999px; font-size: 13px;
+      padding: 12px 14px; border-radius: 16px;
+      margin-bottom: 16px;
     }
-    .dot-online { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .copy-btn { background: none; border: none; color: var(--cyan); cursor: pointer; font-size: 14px; font-weight: 700; }
+    .user-avatar {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #24d2ff, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 17px; color: #fff; overflow: hidden;
+      border: 2px solid var(--cyan);
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-details { flex: 1; min-width: 0; }
+    .u-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u-meta { font-size: 12px; color: var(--cyan); margin-top: 2px; }
+    .u-id-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; flex-shrink: 0; }
+    .copy-btn {
+      background: rgba(36, 210, 255, 0.15); border: 1px solid rgba(36, 210, 255, 0.35);
+      color: var(--cyan); cursor: pointer; font-size: 12px; font-weight: 700;
+      padding: 7px 10px; border-radius: 10px; flex-shrink: 0;
+    }
 
     .ticket-card {
       background: var(--card-bg);
@@ -173,21 +192,24 @@
     }
     .chat-row:hover { background: rgba(255,255,255,0.04); }
     .avatar {
-      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
       background: linear-gradient(135deg, #24d2ff, #7c3aed);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; overflow: hidden;
     }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .chat-meta { flex: 1; min-width: 0; }
-    .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-    .chat-name { font-size: 14px; font-weight: 700; }
-    .chat-time { font-size: 11px; color: var(--muted); }
+    .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .chat-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-subline { font-size: 11px; color: var(--cyan); margin-bottom: 3px; }
+    .chat-time { font-size: 11px; color: var(--muted); flex-shrink: 0; margin-left: 8px; }
     .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .chat-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .badge {
       background: #2da6ff; color: #fff; font-size: 11px; font-weight: 700;
       padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
     }
-    .status-tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; margin-left: 6px; }
+    .status-tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; margin-left: 4px; }
     .tag-solved { background: rgba(34,197,94,0.2); color: #4ade80; }
     .tag-blocked { background: rgba(239,68,68,0.2); color: #f87171; }
 
@@ -201,9 +223,9 @@
       padding: 10px 12px; background: var(--tg-header);
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .chat-header-left { display: flex; align-items: center; gap: 10px; }
-    .back-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 8px; }
-    .chat-actions { display: flex; gap: 6px; }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 6px; }
+    .chat-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .mini-btn {
       border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
@@ -263,10 +285,18 @@
       </div>
     </div>
 
-    <div class="uid-pill">
-      <span class="dot-online"></span>
-      <span>Your User ID: <strong id="displayUserId">...</strong></span>
-      <button class="copy-btn" id="copyIdBtn" title="Copy ID">📋</button>
+    <!-- USER TELEGRAM PROFILE (LOGO + NAME + USERNAME + ID) -->
+    <div class="user-profile-card">
+      <div class="user-avatar" id="userAvatarBox">U</div>
+      <div class="user-details">
+        <div class="u-name" id="displayUserName">Telegram User</div>
+        <div class="u-meta" id="displayUsername">@username</div>
+        <div class="u-id-row">
+          <span class="dot-online"></span>
+          <span>ID: <strong id="displayUserId">...</strong></span>
+        </div>
+      </div>
+      <button class="copy-btn" id="copyIdBtn">📋 Copy</button>
     </div>
 
     <div class="ticket-card">
@@ -318,7 +348,7 @@
   <!-- ================= ADMIN TELEGRAM INBOX ================= -->
   <div id="adminView" class="tg-screen hidden">
     <div class="tg-search-wrap">
-      <input type="text" id="adminSearch" class="tg-search" placeholder="🔍 Search User ID or message..." />
+      <input type="text" id="adminSearch" class="tg-search" placeholder="🔍 Search Name, @username or User ID..." />
     </div>
     <div class="tg-tabs">
       <button class="tg-tab active" data-filter="all">All</button>
@@ -335,8 +365,9 @@
     <div class="chat-header">
       <div class="chat-header-left">
         <button class="back-btn" id="closeChatBtn">←</button>
-        <div>
-          <div id="chatTitle" style="font-weight:700; font-size:15px;">Support Chat</div>
+        <div class="avatar" id="chatHeaderAvatar" style="width:38px; height:38px; font-size:13px;">S</div>
+        <div style="min-width:0;">
+          <div id="chatTitle" style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Support Chat</div>
           <div id="chatSub" style="font-size:11px; color:#4ade80;">● Online</div>
         </div>
       </div>
@@ -373,11 +404,33 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // ===== DETECT USER ID FROM URL (/Userid-7335163273) =====
+    // ===== TELEGRAM WEBAPP SDK DATA =====
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    const tgUser = tg?.initDataUnsafe?.user || null;
+
+    // ===== DETECT USER ID, NAME, USERNAME, PHOTO =====
     const ADMIN_ID = "7335163273";
     const pathMatch = window.location.pathname.match(/userid-(\d+)/i);
     const urlParams = new URLSearchParams(window.location.search);
-    const currentUserId = pathMatch ? pathMatch[1] : (urlParams.get("id") || "Guest_" + Math.floor(100000 + Math.random() * 900000));
+
+    const currentUserId = String(
+      tgUser?.id ||
+      (pathMatch ? pathMatch[1] : null) ||
+      urlParams.get("id") ||
+      ("Guest_" + Math.floor(100000 + Math.random() * 900000))
+    );
+
+    const currentUserName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+      : ("User " + currentUserId);
+
+    const currentUsername = tgUser?.username ? ("@" + tgUser.username) : "No username";
+    const currentUserPhoto = tgUser?.photo_url || "";
+
     const isAdmin = currentUserId === ADMIN_ID;
 
     let selectedCategory = "Report Bug";
@@ -395,13 +448,26 @@
     const messagesArea = document.getElementById("messagesArea");
     const adminChatActions = document.getElementById("adminChatActions");
 
+    // ===== RENDER USER PROFILE CARD =====
+    document.getElementById("displayUserName").textContent = currentUserName;
+    document.getElementById("displayUsername").textContent = currentUsername;
     document.getElementById("displayUserId").textContent = currentUserId;
+    renderAvatar(document.getElementById("userAvatarBox"), currentUserPhoto, currentUserName);
+
+    function renderAvatar(el, photoUrl, name) {
+      if (photoUrl) {
+        el.innerHTML = `<img src="${escapeHtml(photoUrl)}" alt="DP" onerror="this.remove();" />`;
+      } else {
+        const initials = (name || "U").trim().slice(0, 2).toUpperCase();
+        el.textContent = initials;
+      }
+    }
 
     // ===== INIT MODE =====
     if (isAdmin) {
       adminView.classList.remove("hidden");
       switchModeBtn.classList.remove("hidden");
-      topSub.textContent = "Admin Inbox (" + ADMIN_ID + ")";
+      topSub.textContent = "Admin Inbox (" + currentUserName + ")";
       listenAdminInbox();
     } else {
       userView.classList.remove("hidden");
@@ -460,13 +526,22 @@
       const existing = allTicketsCache[targetUserId]?.info || {};
       const unreadAdmin = sender === "user" ? (existing.unreadAdmin || 0) + 1 : 0;
 
-      await update(infoRef, {
+      const updateData = {
         userId: targetUserId,
         lastMessage: text,
         lastTime: now,
         status: "open",
         unreadAdmin
-      });
+      };
+
+      // User ne message pathavla tar tyacha Telegram Name, Username ani Photo save kar
+      if (sender === "user") {
+        updateData.name = currentUserName;
+        updateData.username = currentUsername;
+        updateData.photoUrl = currentUserPhoto;
+      }
+
+      await update(infoRef, updateData);
     }
 
     // ===== ADMIN INBOX LISTENER =====
@@ -487,7 +562,13 @@
           const info = t.info;
           if (adminFilter === "unread" && !(info.unreadAdmin > 0)) return false;
           if (adminFilter === "solved" && info.status !== "solved") return false;
-          if (q && !String(info.userId).toLowerCase().includes(q) && !(info.lastMessage || "").toLowerCase().includes(q)) return false;
+          if (q) {
+            const matchId = String(info.userId || "").toLowerCase().includes(q);
+            const matchName = String(info.name || "").toLowerCase().includes(q);
+            const matchUser = String(info.username || "").toLowerCase().includes(q);
+            const matchMsg = String(info.lastMessage || "").toLowerCase().includes(q);
+            if (!matchId && !matchName && !matchUser && !matchMsg) return false;
+          }
           return true;
         });
 
@@ -498,18 +579,25 @@
 
       list.innerHTML = rows.map(t => {
         const info = t.info;
+        const displayName = info.name || ("User " + info.userId);
+        const displayUser = info.username && info.username !== "No username" ? info.username : "";
         const timeStr = info.lastTime ? new Date(info.lastTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
         const statusBadge = info.blocked
           ? `<span class="status-tag tag-blocked">Blocked</span>`
           : (info.status === "solved" ? `<span class="status-tag tag-solved">Solved</span>` : "");
+        const avatarHtml = info.photoUrl
+          ? `<img src="${escapeHtml(info.photoUrl)}" alt="DP" />`
+          : escapeHtml(displayName.slice(0, 2).toUpperCase());
+
         return `
           <div class="chat-row" data-uid="${info.userId}">
-            <div class="avatar">${String(info.userId).slice(-2)}</div>
+            <div class="avatar">${avatarHtml}</div>
             <div class="chat-meta">
               <div class="chat-top">
-                <div class="chat-name">Userid-${info.userId} ${statusBadge}</div>
+                <div class="chat-name">${escapeHtml(displayName)} ${statusBadge}</div>
                 <div class="chat-time">${timeStr}</div>
               </div>
+              <div class="chat-subline">${displayUser ? escapeHtml(displayUser) + " • " : ""}ID: ${info.userId}</div>
               <div class="chat-bottom">
                 <div class="chat-preview">${escapeHtml(info.lastMessage || "")}</div>
                 ${info.unreadAdmin > 0 ? `<span class="badge">${info.unreadAdmin}</span>` : ""}
@@ -537,12 +625,22 @@
     function openChat(targetUserId) {
       activeChatUserId = targetUserId;
       chatWindow.classList.remove("hidden");
-      document.getElementById("chatTitle").textContent = isAdmin && !adminShowingUserView ? `Userid-${targetUserId}` : "KUMAR OFFICIAL Support";
+
+      const headerAvatar = document.getElementById("chatHeaderAvatar");
+      const info = allTicketsCache[targetUserId]?.info || {};
 
       if (isAdmin && !adminShowingUserView) {
+        const uName = info.name || ("User " + targetUserId);
+        const uHandle = info.username && info.username !== "No username" ? info.username + " • " : "";
+        document.getElementById("chatTitle").textContent = uName;
+        document.getElementById("chatSub").textContent = `${uHandle}ID: ${targetUserId}`;
+        renderAvatar(headerAvatar, info.photoUrl || "", uName);
         adminChatActions.classList.remove("hidden");
         update(ref(db, `tickets/${targetUserId}/info`), { unreadAdmin: 0 });
       } else {
+        document.getElementById("chatTitle").textContent = "KUMAR OFFICIAL Support";
+        document.getElementById("chatSub").textContent = "● Online";
+        renderAvatar(headerAvatar, "", "KO");
         adminChatActions.classList.add("hidden");
       }
 
